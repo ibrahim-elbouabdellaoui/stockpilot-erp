@@ -1,0 +1,106 @@
+import frappe
+from frappe import _
+from frappe.utils import flt
+
+
+STOCK_ROLES = {"Stock User", "Stock Manager", "System Manager"}
+
+
+def _check_stock_access():
+    if not STOCK_ROLES.intersection(frappe.get_roles()):
+        frappe.throw(
+            _("You need a Stock User, Stock Manager, or System Manager role."),
+            frappe.PermissionError,
+        )
+
+
+def _get_company(company=None):
+    company = company or frappe.defaults.get_user_default("Company")
+    if not company:
+        frappe.throw(_("Set a default Company in your user settings to view StockPilot."))
+    if not frappe.db.exists("Company", company):
+        frappe.throw(_("Company {0} does not exist.").format(company))
+    if not frappe.has_permission("Company", ptype="read", doc=company):
+        frappe.throw(_("You do not have permission to view Company {0}.").format(company))
+    return company
+
+
+def _get_permitted_warehouses(company):
+    warehouses = frappe.get_list(
+        "Warehouse",
+        filters={"company": company, "is_group": 0},
+        pluck="name",
+    )
+    if not warehouses:
+        frappe.throw(
+            _("You do not have permission to view any leaf Warehouses in Company {0}.").format(
+                company
+            ),
+            frappe.PermissionError,
+        )
+    return warehouses
+
+
+def _get_low_stock_items(company):
+    warehouses = _get_permitted_warehouses(company)
+    return frappe.db.sql(
+        """
+        SELECT
+            alert.name AS alert,
+            item.name AS item_code,
+            item.item_name,
+            warehouse.company AS company,
+            warehouse.name AS warehouse,
+            COALESCE(bin.actual_qty, 0) AS actual_qty,
+            alert.threshold
+        FROM `tabStock Alert` AS alert
+        INNER JOIN `tabItem` AS item ON item.name = alert.item
+        INNER JOIN `tabWarehouse` AS warehouse ON warehouse.name = alert.warehouse
+        LEFT JOIN `tabBin` AS bin
+            ON bin.item_code = alert.item AND bin.warehouse = alert.warehouse
+        WHERE alert.enabled = 1
+            AND item.disabled = 0
+            AND warehouse.company = %(company)s
+            AND warehouse.name IN %(warehouses)s
+            AND COALESCE(bin.actual_qty, 0) <= alert.threshold
+        ORDER BY warehouse.name, item.item_name
+        """,
+        {"company": company, "warehouses": tuple(warehouses)},
+        as_dict=True,
+    )
+
+
+@frappe.whitelist()
+def get_low_stock_items(company=None):
+    _check_stock_access()
+    company = _get_company(company)
+    return _get_low_stock_items(company)
+
+
+@frappe.whitelist()
+def get_inventory_summary(company=None):
+    _check_stock_access()
+    company = _get_company(company)
+    warehouses = _get_permitted_warehouses(company)
+
+    stock_value = frappe.db.sql(
+        """
+        SELECT COALESCE(SUM(bin.stock_value), 0)
+        FROM `tabBin` AS bin
+        INNER JOIN `tabWarehouse` AS warehouse ON warehouse.name = bin.warehouse
+        WHERE warehouse.company = %(company)s
+            AND warehouse.name IN %(warehouses)s
+        """,
+        {"company": company, "warehouses": tuple(warehouses)},
+    )[0][0]
+
+    return {
+        "company": company,
+        "currency": frappe.db.get_value("Company", company, "default_currency"),
+        "stock_item_count": frappe.db.count(
+            "Item",
+            {"is_stock_item": 1, "disabled": 0},
+        ),
+        "stock_value": flt(stock_value),
+        "low_stock_count": len(_get_low_stock_items(company)),
+    }

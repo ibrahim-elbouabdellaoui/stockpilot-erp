@@ -1,0 +1,19 @@
+{
+  "doctype": "Page",
+  "name": "stockpilot-dashboard",
+  "page_name": "stockpilot-dashboard",
+  "title": "StockPilot Dashboard",
+  "module": "Stockpilot",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "Stock User"
+    },
+    {
+      "role": "Stock Manager"
+    },
+    {
+      "role": "System Manager"
+    }
+  ]
+}
