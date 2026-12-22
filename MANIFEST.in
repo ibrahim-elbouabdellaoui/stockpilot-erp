@@ -1,0 +1,1 @@
+recursive-include stockpilot *.css *.html *.js *.json *.md *.txt
