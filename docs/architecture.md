@@ -19,12 +19,21 @@ of truth for product, warehouse, purchasing, and stock-ledger data.
   by Stock Managers.
 - `stock_management.api`: role-protected summary and low-stock data for the
   dashboard.
+- `stock_management.catalog`: product and category operations backed by
+  ERPNext Item, Item Group, Item Price, and Price List documents. Item/category
+  edits require the ERPNext Item Manager role; optional prices also require
+  standard Item Price permissions.
+- `stock_management.stock_movements`: guarded Material Receipt and Material
+  Issue creation backed by submitted ERPNext Stock Entries.
 - `stock_management.notifications`: daily low-stock email digest.
-- `stockpilot-dashboard` Desk Page: summary cards, low-stock list, and shortcuts
-  to ERPNext inventory records and reports.
+- `stockpilot-inventory` Desk Page: product and category management, receipt
+  and issue forms, and recent movement history.
+- `stockpilot-dashboard` Desk Page: summary cards, low-stock list, and
+  shortcuts to inventory records and reports.
 
-The app reads submitted stock balances from ERPNext's `Bin` records; it does not
-create a parallel inventory table or expose a second stock-entry workflow.
+The app reads submitted stock balances from ERPNext's `Bin` records. Its
+receipt/issue forms create standard ERPNext Stock Entries, so there is no
+parallel inventory table or stock ledger.
 
 ## Request and alert flow
 
