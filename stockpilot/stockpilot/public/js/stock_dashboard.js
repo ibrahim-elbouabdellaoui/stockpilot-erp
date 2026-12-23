@@ -6,6 +6,7 @@ frappe.pages["stockpilot-dashboard"].on_page_load = function (wrapper) {
 	});
 
 	page.add_inner_button(__("Items"), () => frappe.set_route("List", "Item"));
+	page.add_inner_button(__("Manage Inventory"), () => frappe.set_route("stockpilot-inventory"));
 	page.add_inner_button(__("Item Groups"), () => frappe.set_route("List", "Item Group"));
 	page.add_inner_button(__("Warehouses"), () => frappe.set_route("List", "Warehouse"));
 	page.add_inner_button(__("Stock Entries"), () => frappe.set_route("List", "Stock Entry"));

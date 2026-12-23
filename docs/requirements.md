@@ -2,26 +2,34 @@
 
 ## Functional requirements
 
-1. Use ERPNext Items and Item Groups to create, edit, categorize, and price
-   products.
-2. Use ERPNext Warehouses and Stock Entries to record stock receipts, issues,
-   and transfers. Submitted Stock Entries must update ERPNext stock balances.
-3. Let Stock Managers configure one low-stock threshold for each Item and leaf
+1. Provide StockPilot screens to create, edit, search, and disable stock
+   products using ERPNext Items.
+2. Provide category creation and product assignment using ERPNext Item Groups.
+3. Allow optional selling-price maintenance through ERPNext Item Price and a
+   selling Price List.
+4. Provide StockPilot workflows to submit Material Receipts and Material Issues
+   as ERPNext Stock Entries. Submitted entries must update ERPNext stock
+   balances.
+5. Let Stock Managers configure one low-stock threshold for each Item and leaf
    Warehouse.
-4. Show active stock item count, stock value for the user's default Company,
+6. Show active stock item count, stock value for the user's default Company,
    and configured low-stock rules on the StockPilot Dashboard.
-5. Show which configured rules have available quantity at or below their
+7. Show which configured rules have available quantity at or below their
    threshold.
-6. Send a daily email digest to users with the Stock Manager or System Manager
+8. Send a daily email digest to users with the Stock Manager or System Manager
    role when low-stock rules are triggered.
 
 ## Access and prerequisites
 
 - ERPNext v15 and Frappe v15 must be installed on the site.
+- Product and category write access requires the ERPNext Item Manager role.
+- Stock movement and Stock Alert write access requires Stock Manager or System
+  Manager.
 - Dashboard viewers need the Stock User, Stock Manager, or System Manager role
   and a default Company set in their user settings.
-- Creating and editing Stock Alert records requires Stock Manager or System
-  Manager.
+- Selling-price write access requires ERPNext Item Price and Price List
+  permissions (normally Sales Master Manager) in addition to Item Manager
+  access to the product form.
 - ERPNext must have a Company and at least one leaf Warehouse.
 - An outgoing email account must be configured for scheduled email delivery.
 
@@ -29,6 +37,12 @@
 
 - A stock-tracked Item can be selected for an alert; disabled or non-stock Items
   are rejected.
+- Products can be created and edited through StockPilot and are stored as
+  standard ERPNext Items.
+- Categories can be created through StockPilot and are stored as ERPNext Item
+  Groups; products can only be assigned to leaf groups.
+- A Stock Manager can submit a Material Receipt or Material Issue through
+  StockPilot, and ERPNext creates the corresponding submitted Stock Entry.
 - Warehouse groups and duplicate Item/Warehouse alert rules are rejected.
 - Negative thresholds are rejected; zero is allowed for out-of-stock alerts.
 - A submitted ERPNext stock receipt or issue changes the quantity used by the

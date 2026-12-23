@@ -9,6 +9,7 @@ required_apps = ["erpnext"]
 
 page_js = {
     "stockpilot-dashboard": "public/js/stock_dashboard.js",
+    "stockpilot-inventory": "public/js/stock_inventory.js",
 }
 
 app_include_css = "/assets/stockpilot/css/stockpilot.css"

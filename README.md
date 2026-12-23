@@ -7,12 +7,20 @@ ledger.
 
 ## Features
 
-- Manage products and categories with ERPNext Items and Item Groups.
-- Record stock receipts, issues, and transfers with ERPNext Stock Entries.
+- Create, edit, search, categorize, and disable stock products from the
+  StockPilot Inventory page.
+- Create product categories and assign products to leaf categories.
+- Record and submit Material Receipts and Material Issues from the StockPilot
+  Inventory page.
+- Maintain optional selling prices using ERPNext Item Price and Price List.
 - Configure per-item, per-warehouse low-stock thresholds.
 - View stock value and low-stock rules on a StockPilot desk page.
 - Send a daily email digest to Stock Managers and System Managers when stock is
   at or below a configured threshold.
+
+Products, categories, prices, and stock movements are saved to ERPNext's
+standard Item, Item Group, Item Price, and Stock Entry records. StockPilot does
+not maintain a separate inventory ledger.
 
 ## Requirements
 
@@ -25,16 +33,25 @@ ledger.
 From an existing Frappe bench that has ERPNext v15 available:
 
 ```powershell
-bench get-app --branch main stockpilot https://github.com/ibrahim-elbouabdellaoui/stockpilot-erp
+bench get-app --branch elhassane stockpilot https://github.com/ibrahim-elbouabdellaoui/stockpilot-erp
 bench --site <your-site> install-app stockpilot
 bench --site <your-site> migrate
 bench start
 ```
 
-Set each dashboard user's default Company in their user settings. Open the
-**StockPilot Dashboard** at `/app/stockpilot-dashboard`. Give users the ERPNext
-**Stock User** role to view stock information; users who create or maintain
-thresholds also need **Stock Manager**.
+Set each user's default Company in their user settings. Open the custom product,
+category, and stock movement screens at `/app/stockpilot-inventory`; the
+dashboard is at `/app/stockpilot-dashboard`.
+
+- **Item Manager**: create and edit products and categories.
+- **Stock Manager**: record Material Receipts/Issues and maintain low-stock
+  thresholds.
+- **Stock User**: view inventory and stock movement history.
+- **Item Manager** plus **Sales Master Manager** (with Item Price/Price List
+  access): view and maintain selling prices from the product form.
+
+Users who need both product/catalog maintenance and stock movements should have
+both the **Item Manager** and **Stock Manager** roles.
 
 ## Local checks
 

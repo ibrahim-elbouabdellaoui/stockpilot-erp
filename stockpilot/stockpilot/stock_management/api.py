@@ -41,8 +41,19 @@ def _get_permitted_warehouses(company):
     return warehouses
 
 
+def _get_permitted_item_codes():
+    return frappe.get_list(
+        "Item",
+        pluck="name",
+        limit_page_length=0,
+    )
+
+
 def _get_low_stock_items(company):
     warehouses = _get_permitted_warehouses(company)
+    item_codes = _get_permitted_item_codes()
+    if not item_codes:
+        return []
     return frappe.db.sql(
         """
         SELECT
@@ -62,10 +73,15 @@ def _get_low_stock_items(company):
             AND item.disabled = 0
             AND warehouse.company = %(company)s
             AND warehouse.name IN %(warehouses)s
+            AND item.name IN %(item_codes)s
             AND COALESCE(bin.actual_qty, 0) <= alert.threshold
         ORDER BY warehouse.name, item.item_name
         """,
-        {"company": company, "warehouses": tuple(warehouses)},
+        {
+            "company": company,
+            "warehouses": tuple(warehouses),
+            "item_codes": tuple(item_codes),
+        },
         as_dict=True,
     )
 
@@ -82,25 +98,36 @@ def get_inventory_summary(company=None):
     _check_stock_access()
     company = _get_company(company)
     warehouses = _get_permitted_warehouses(company)
+    item_codes = _get_permitted_item_codes()
 
-    stock_value = frappe.db.sql(
-        """
-        SELECT COALESCE(SUM(bin.stock_value), 0)
-        FROM `tabBin` AS bin
-        INNER JOIN `tabWarehouse` AS warehouse ON warehouse.name = bin.warehouse
-        WHERE warehouse.company = %(company)s
-            AND warehouse.name IN %(warehouses)s
-        """,
-        {"company": company, "warehouses": tuple(warehouses)},
-    )[0][0]
+    stock_value = 0
+    if item_codes:
+        stock_value = frappe.db.sql(
+            """
+            SELECT COALESCE(SUM(bin.stock_value), 0)
+            FROM `tabBin` AS bin
+            INNER JOIN `tabWarehouse` AS warehouse ON warehouse.name = bin.warehouse
+            WHERE warehouse.company = %(company)s
+                AND warehouse.name IN %(warehouses)s
+                AND bin.item_code IN %(item_codes)s
+            """,
+            {
+                "company": company,
+                "warehouses": tuple(warehouses),
+                "item_codes": tuple(item_codes),
+            },
+        )[0][0]
+    stock_items = frappe.get_list(
+        "Item",
+        filters={"name": ["in", item_codes], "is_stock_item": 1, "disabled": 0},
+        pluck="name",
+        limit_page_length=0,
+    ) if item_codes else []
 
     return {
         "company": company,
         "currency": frappe.db.get_value("Company", company, "default_currency"),
-        "stock_item_count": frappe.db.count(
-            "Item",
-            {"is_stock_item": 1, "disabled": 0},
-        ),
+        "stock_item_count": len(stock_items),
         "stock_value": flt(stock_value),
         "low_stock_count": len(_get_low_stock_items(company)),
     }

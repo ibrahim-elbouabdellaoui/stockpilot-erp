@@ -26,3 +26,41 @@
 	font-size: var(--text-2xl);
 	font-weight: 600;
 }
+
+.stockpilot-workbench {
+	display: grid;
+	gap: 1.5rem;
+	padding: 1rem 0;
+}
+
+.stockpilot-panel {
+	padding: 1.25rem;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: var(--card-bg);
+}
+
+.stockpilot-panel-heading,
+.stockpilot-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+
+.stockpilot-panel-heading h3 {
+	margin: 0;
+}
+
+.stockpilot-toolbar > * {
+	flex: 1;
+}
+
+@media (max-width: 720px) {
+	.stockpilot-panel-heading,
+	.stockpilot-toolbar {
+		align-items: stretch;
+		flex-direction: column;
+	}
+}
