@@ -30,7 +30,10 @@
 - Selling-price write access requires ERPNext Item Price and Price List
   permissions (normally Sales Master Manager) in addition to Item Manager
   access to the product form.
-- ERPNext must have a Company and at least one leaf Warehouse.
+- ERPNext must have the project Company named `EB` and at least one leaf
+  Warehouse belonging to EB.
+- Each StockPilot dashboard and stock-movement user must have EB set as their
+  default Company.
 - An outgoing email account must be configured for scheduled email delivery.
 
 ## Acceptance checks
