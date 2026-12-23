@@ -33,6 +33,9 @@ not maintain a separate inventory ledger.
 The project Compose stack creates a separate local development bench and keeps
 its database and bench home in Docker volumes. Copy `docker/.env.example` to
 `.env` and set unique local passwords first; `.env` is ignored by Git.
+The bench container disables TLS for its MariaDB command-line client because
+the local database service does not provide TLS; database traffic stays on the
+private Compose network.
 
 ```powershell
 docker compose -p stockpilot-dev --env-file .env -f docker/docker-compose.yml up -d

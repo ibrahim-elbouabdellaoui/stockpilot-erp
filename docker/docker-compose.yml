@@ -25,7 +25,13 @@ services:
 
   bench:
     image: frappe/bench:latest
-    command: ["sleep", "infinity"]
+    command:
+      - bash
+      - -lc
+      - |
+        printf '%s\n' '[client]' 'skip-ssl' > /home/frappe/.my.cnf
+        chmod 600 /home/frappe/.my.cnf
+        sleep infinity
     working_dir: /workspace/stockpilot
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD in .env}
