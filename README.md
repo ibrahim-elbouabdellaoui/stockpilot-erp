@@ -35,7 +35,9 @@ its database and bench home in Docker volumes. Copy `docker/.env.example` to
 `.env` and set unique local passwords first; `.env` is ignored by Git.
 The bench container disables TLS for its MariaDB command-line client because
 the local database service does not provide TLS; database traffic stays on the
-private Compose network.
+private Compose network. The web and Socket.IO ports bind to IPv4 loopback only
+so the Windows browser can reach the site without using the failing IPv6
+`localhost` route.
 
 ```powershell
 docker compose -p stockpilot-dev --env-file .env -f docker/docker-compose.yml up -d
@@ -93,6 +95,38 @@ Run the app tests from the bench:
 ```powershell
 bench --site <your-site> run-tests --app stockpilot
 ```
+
+## Contributor handoff
+
+The Person 1 inventory work is on branch `elhassane`:
+
+- Product management: create, edit, search, categorize, and disable products.
+- Product categories, backed by ERPNext Item Groups.
+- Stock entries and exits, recorded as ERPNext Material Receipts and Material
+  Issues.
+- Product selling prices and inventory dashboard/low-stock functionality are
+  also included in the StockPilot app.
+
+The configured local site is `stockpilot.localhost`; its company is **EB**
+(El Salvador, USD). Open `http://stockpilot.localhost:8000` and sign in as
+`Administrator` using the password in your own local `.env`. Do not commit or
+share `.env` or its credentials. The company, site, and inventory data are
+local development data, not Git-tracked project fixtures.
+
+The StockPilot test suite passed with 7 tests using the command above. The
+configured site has no sample products or stock movements. Add test products
+and categories, then exercise a Material Receipt and Material Issue in an EB
+leaf Warehouse to verify the complete workflow.
+
+Suggested continuation:
+
+1. Run the app tests after pulling the branch.
+2. Add sample products/categories and validate receipt/issue operations,
+   on-hand quantities, and stock movement history.
+3. Verify role permissions and low-stock alerts; email alerts require an
+   outgoing ERPNext email account.
+4. Continue the supplier/purchase-order and any remaining reporting work if
+   those are part of the team's overall project scope.
 
 See [docs/requirements.md](docs/requirements.md) and
 [docs/architecture.md](docs/architecture.md) for implementation details.

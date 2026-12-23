@@ -40,8 +40,8 @@ services:
       - ..:/workspace/stockpilot
       - bench-home:/home/frappe
     ports:
-      - "8000:8000"
-      - "9000:9000"
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:9000:9000"
     depends_on:
       mariadb:
         condition: service_healthy
