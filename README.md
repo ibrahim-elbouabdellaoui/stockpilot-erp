@@ -28,16 +28,39 @@ not maintain a separate inventory ledger.
 - An ERPNext Company named `EB` and at least one leaf Warehouse belonging to it.
 - An outgoing email account in ERPNext to deliver scheduled low-stock alerts.
 
-## Install in a development bench
+## Start the project development environment
 
-From an existing Frappe bench that has ERPNext v15 available:
+The project Compose stack creates a separate local development bench and keeps
+its database and bench home in Docker volumes. Copy `docker/.env.example` to
+`.env` and set unique local passwords first; `.env` is ignored by Git.
 
 ```powershell
+docker compose -p stockpilot-dev --env-file .env -f docker/docker-compose.yml up -d
+docker compose -p stockpilot-dev --env-file .env -f docker/docker-compose.yml exec bench bash
+```
+
+In the container shell, initialize the Frappe 15 bench, install ERPNext and
+StockPilot, and create the local site:
+
+```bash
+bench init --python python3.12 --skip-redis-config-generation --frappe-branch version-15 .devbench
+cd .devbench
+bench set-config -g db_host mariadb
+bench set-config -g db_port 3306
+bench set-config -g redis_cache redis://redis-cache:6379
+bench set-config -g redis_queue redis://redis-queue:6379
+bench set-config -g redis_socketio redis://redis-queue:6379
+bench get-app --branch version-15 erpnext https://github.com/frappe/erpnext
 bench get-app --branch elhassane stockpilot https://github.com/ibrahim-elbouabdellaoui/stockpilot-erp
-bench --site <your-site> install-app stockpilot
-bench --site <your-site> migrate
+bench new-site stockpilot.localhost --mariadb-user-host-login-scope=% --db-root-password="$MARIADB_ROOT_PASSWORD" --admin-password="$STOCKPILOT_ADMIN_PASSWORD" --install-app erpnext
+bench --site stockpilot.localhost install-app stockpilot
+bench --site stockpilot.localhost set-config developer_mode 1
 bench start
 ```
+
+Open `http://stockpilot.localhost:8000` and sign in as `Administrator` using the
+password from your local `.env`. The site and its database are separate from the
+disposable `frappe_docker/pwd.yml` demo.
 
 ## Company setup
 
