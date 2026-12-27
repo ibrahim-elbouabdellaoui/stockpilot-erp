@@ -60,12 +60,20 @@ def send_low_stock_alerts():
             "</tr>"
             for item in visible_items
         )
+        headers = "".join(
+            f"<th>{escape(label)}</th>"
+            for label in (
+                _("Item"),
+                _("Warehouse"),
+                _("Available Qty"),
+                _("Threshold"),
+            )
+        )
         message = (
             "<p>{}</p>".format(
                 escape(_("Available quantities are at or below their configured thresholds."))
             )
-            + "<table><thead><tr><th>Item</th><th>Warehouse</th>"
-            "<th>Available Qty</th><th>Threshold</th></tr></thead>"
+            + f"<table><thead><tr>{headers}</tr></thead>"
             f"<tbody>{rows}</tbody></table>"
         )
 
