@@ -103,6 +103,12 @@ Run the app tests from the bench:
 bench --site <your-site> run-tests --app stockpilot
 ```
 
+Run the frontend page tests from the repository root with Node.js:
+
+```bash
+node --test stockpilot/tests/frontend.test.js
+```
+
 ## Contributor handoff
 
 The inventory implementation includes:
@@ -119,10 +125,9 @@ The configured local site is `stockpilot.localhost`; its company is **EB**
 share `.env` or its credentials. The company, site, and inventory data are
 local development data, not Git-tracked project fixtures.
 
-The StockPilot test suite passed with 7 tests using the command above. The
-configured site has no sample products or stock movements. Add test products
-and categories, then exercise a Material Receipt and Material Issue in an EB
-leaf Warehouse to verify the complete workflow.
+The configured site has no sample products or stock movements. Add test
+products and categories, then exercise a Material Receipt and Material Issue
+in an EB leaf Warehouse to verify the complete workflow.
 
 Suggested continuation:
 
