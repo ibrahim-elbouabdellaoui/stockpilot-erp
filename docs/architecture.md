@@ -17,8 +17,10 @@ of truth for product, warehouse, purchasing, and stock-ledger data.
 
 - `Stock Alert` DocType: unique Item/Warehouse threshold configuration, editable
   by Stock Managers.
-- `stock_management.api`: role-protected summary and low-stock data for the
-  dashboard.
+- `stock_management.api`: role-protected inventory summary and active
+  Item/Warehouse alert rules, including current quantity and threshold status,
+  for the dashboard. The low-stock notification query continues to return only
+  rules whose quantity is at or below threshold.
 - `stock_management.catalog`: product and category operations backed by
   ERPNext Item, Item Group, Item Price, and Price List documents. Item/category
   edits require the ERPNext Item Manager role; optional prices also require

@@ -49,13 +49,18 @@ def _get_permitted_item_codes():
     )
 
 
-def _get_low_stock_items(company):
+def _get_stock_alerts(company, low_stock_only=False):
     warehouses = _get_permitted_warehouses(company)
     item_codes = _get_permitted_item_codes()
     if not item_codes:
         return []
+    low_stock_filter = (
+        "AND COALESCE(bin.actual_qty, 0) <= alert.threshold"
+        if low_stock_only
+        else ""
+    )
     return frappe.db.sql(
-        """
+        f"""
         SELECT
             alert.name AS alert,
             item.name AS item_code,
@@ -63,7 +68,11 @@ def _get_low_stock_items(company):
             warehouse.company AS company,
             warehouse.name AS warehouse,
             COALESCE(bin.actual_qty, 0) AS actual_qty,
-            alert.threshold
+            alert.threshold,
+            CASE
+                WHEN COALESCE(bin.actual_qty, 0) <= alert.threshold THEN 1
+                ELSE 0
+            END AS is_low_stock
         FROM `tabStock Alert` AS alert
         INNER JOIN `tabItem` AS item ON item.name = alert.item
         INNER JOIN `tabWarehouse` AS warehouse ON warehouse.name = alert.warehouse
@@ -74,7 +83,7 @@ def _get_low_stock_items(company):
             AND warehouse.company = %(company)s
             AND warehouse.name IN %(warehouses)s
             AND item.name IN %(item_codes)s
-            AND COALESCE(bin.actual_qty, 0) <= alert.threshold
+            {low_stock_filter}
         ORDER BY warehouse.name, item.item_name
         """,
         {
@@ -86,11 +95,22 @@ def _get_low_stock_items(company):
     )
 
 
+def _get_low_stock_items(company):
+    return _get_stock_alerts(company, low_stock_only=True)
+
+
 @frappe.whitelist()
 def get_low_stock_items(company=None):
     _check_stock_access()
     company = _get_company(company)
     return _get_low_stock_items(company)
+
+
+@frappe.whitelist()
+def get_stock_alerts(company=None):
+    _check_stock_access()
+    company = _get_company(company)
+    return _get_stock_alerts(company)
 
 
 @frappe.whitelist()
@@ -123,11 +143,13 @@ def get_inventory_summary(company=None):
         pluck="name",
         limit_page_length=0,
     ) if item_codes else []
+    stock_alerts = _get_stock_alerts(company)
 
     return {
         "company": company,
         "currency": frappe.db.get_value("Company", company, "default_currency"),
         "stock_item_count": len(stock_items),
         "stock_value": flt(stock_value),
-        "low_stock_count": len(_get_low_stock_items(company)),
+        "stock_alert_count": len(stock_alerts),
+        "low_stock_count": sum(bool(alert.is_low_stock) for alert in stock_alerts),
     }

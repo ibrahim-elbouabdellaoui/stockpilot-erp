@@ -27,47 +27,85 @@ frappe.pages["stockpilot-dashboard"].on_page_load = function (wrapper) {
 					<div class="stockpilot-card-value" data-field="stock-value">—</div>
 				</div>
 				<div class="stockpilot-card">
+					<div class="stockpilot-card-label">${__("Active Alert Rules")}</div>
+					<div class="stockpilot-card-value" data-field="stock-alert-count">—</div>
+				</div>
+				<div class="stockpilot-card">
 					<div class="stockpilot-card-label">${__("Low-Stock Alerts")}</div>
 					<div class="stockpilot-card-value" data-field="low-stock-count">—</div>
 				</div>
 			</div>
-			<h3>${__("Items at or below threshold")}</h3>
+			<h3>${__("Active Stock Alert Rules")}</h3>
 			<div class="stockpilot-alerts"></div>
 		</div>
 	`);
 
 	const $body = $(page.body);
+	function showError(field, message) {
+		$body.find(field).text(message);
+		frappe.msgprint(message);
+	}
+
 	frappe.call({
 		method: "stockpilot.stock_management.api.get_inventory_summary",
 		callback: (response) => {
 			const summary = response.message;
+			const numericFields = [
+				"stock_item_count",
+				"stock_alert_count",
+				"low_stock_count",
+				"stock_value",
+			];
+			if (
+				!summary ||
+				numericFields.some((field) => !Number.isFinite(Number(summary[field]))) ||
+				!summary.currency
+			) {
+				showError('[data-field="stock-item-count"]', __("Unable to load inventory summary."));
+				return;
+			}
 			$body.find('[data-field="stock-item-count"]').text(summary.stock_item_count);
-			$body
-				.find('[data-field="stock-value"]')
-				.text(
-					new Intl.NumberFormat(undefined, {
-						style: "currency",
-						currency: summary.currency,
-					}).format(summary.stock_value)
-				);
+			try {
+				$body
+					.find('[data-field="stock-value"]')
+					.text(
+						new Intl.NumberFormat(undefined, {
+							style: "currency",
+							currency: summary.currency,
+						}).format(summary.stock_value)
+					);
+			} catch {
+				showError('[data-field="stock-value"]', __("Unable to format the company stock value."));
+			}
+			$body.find('[data-field="stock-alert-count"]').text(summary.stock_alert_count);
 			$body.find('[data-field="low-stock-count"]').text(summary.low_stock_count);
 		},
+		error: () =>
+			showError('[data-field="stock-item-count"]', __("Unable to load inventory summary.")),
 	});
 
 	frappe.call({
-		method: "stockpilot.stock_management.api.get_low_stock_items",
+		method: "stockpilot.stock_management.api.get_stock_alerts",
 		callback: (response) => {
-			const items = response.message || [];
+			const items = response.message;
+			if (!Array.isArray(items)) {
+				showError(".stockpilot-alerts", __("Unable to load stock alert rules."));
+				return;
+			}
 			if (!items.length) {
-				$body.find(".stockpilot-alerts").text(__("No low-stock alerts."));
+				$body.find(".stockpilot-alerts").text(__("No active stock alert rules."));
 				return;
 			}
 
 			const $table = $("<table>").addClass("table table-bordered");
 			const $head = $("<tr>");
-			[__("Item"), __("Warehouse"), __("Available Qty"), __("Threshold")].forEach(
-				(label) => $("<th>").text(label).appendTo($head)
-			);
+			[
+				__("Item"),
+				__("Warehouse"),
+				__("Available Qty"),
+				__("Threshold"),
+				__("Status"),
+			].forEach((label) => $("<th>").text(label).appendTo($head));
 			$("<thead>").append($head).appendTo($table);
 
 			const $rows = $("<tbody>");
@@ -78,11 +116,13 @@ frappe.pages["stockpilot-dashboard"].on_page_load = function (wrapper) {
 					item.warehouse,
 					item.actual_qty,
 					item.threshold,
+					item.is_low_stock ? __("Low Stock") : __("OK"),
 				].forEach((value) => $("<td>").text(value).appendTo($row));
 				$rows.append($row);
 			});
 			$table.append($rows);
 			$body.find(".stockpilot-alerts").empty().append($table);
 		},
+		error: () => showError(".stockpilot-alerts", __("Unable to load stock alert rules.")),
 	});
 };
