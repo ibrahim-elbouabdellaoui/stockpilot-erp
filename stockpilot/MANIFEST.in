@@ -1,0 +1,5 @@
+include README.md
+recursive-include stockpilot *.json
+recursive-include stockpilot *.js
+recursive-include stockpilot *.css
+recursive-include stockpilot *.html

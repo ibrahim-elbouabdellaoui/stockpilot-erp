@@ -1,0 +1,32 @@
+﻿# Surcharge Compose utilisée par les scripts StockPilot
+# À utiliser avec les fichiers officiels de frappe_docker.
+
+services:
+  backend:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+  frontend:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+    ports:
+      - "${HTTP_PUBLISH_PORT:-8080}:8080"
+    environment:
+      FRAPPE_SITE_NAME_HEADER: stockpilot.localhost
+  websocket:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+  scheduler:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+  worker:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+  configurator:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+  queue-short:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
+  queue-long:
+    image: stockpilot-erpnext:v16.64.1
+    pull_policy: missing
