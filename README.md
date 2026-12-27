@@ -39,6 +39,11 @@ private Compose network. The web and Socket.IO ports bind to IPv4 loopback only
 so the Windows browser can reach the site without using the failing IPv6
 `localhost` route.
 
+For a guided installation, see [docs/installation.md](docs/installation.md) or
+run `.\scripts\setup.ps1` on Windows and `./scripts/setup.sh` on Linux/macOS.
+The setup script prepares the bench and site; the matching `start` script runs
+the development server.
+
 ```powershell
 docker compose -p stockpilot-dev --env-file .env -f docker/docker-compose.yml up -d
 docker compose -p stockpilot-dev --env-file .env -f docker/docker-compose.yml exec bench bash
@@ -56,7 +61,7 @@ bench set-config -g redis_cache redis://redis-cache:6379
 bench set-config -g redis_queue redis://redis-queue:6379
 bench set-config -g redis_socketio redis://redis-queue:6379
 bench get-app --branch version-15 erpnext https://github.com/frappe/erpnext
-bench get-app --branch elhassane stockpilot https://github.com/ibrahim-elbouabdellaoui/stockpilot-erp
+bench get-app --branch main stockpilot https://github.com/ibrahim-elbouabdellaoui/stockpilot-erp
 bench new-site stockpilot.localhost --mariadb-user-host-login-scope=% --db-root-password="$MARIADB_ROOT_PASSWORD" --admin-password="$STOCKPILOT_ADMIN_PASSWORD" --install-app erpnext
 bench --site stockpilot.localhost install-app stockpilot
 bench --site stockpilot.localhost set-config developer_mode 1
@@ -98,8 +103,7 @@ bench --site <your-site> run-tests --app stockpilot
 
 ## Contributor handoff
 
-The Person 1 inventory work is on branch `elhassane`:
-
+The inventory implementation includes:
 - Product management: create, edit, search, categorize, and disable products.
 - Product categories, backed by ERPNext Item Groups.
 - Stock entries and exits, recorded as ERPNext Material Receipts and Material
@@ -120,7 +124,7 @@ leaf Warehouse to verify the complete workflow.
 
 Suggested continuation:
 
-1. Run the app tests after pulling the branch.
+1. Run the app tests after pulling changes.
 2. Add sample products/categories and validate receipt/issue operations,
    on-hand quantities, and stock movement history.
 3. Verify role permissions and low-stock alerts; email alerts require an
