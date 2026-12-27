@@ -11,6 +11,9 @@ frappe.pages["stockpilot-dashboard"].on_page_load = function (wrapper) {
 	page.add_inner_button(__("Warehouses"), () => frappe.set_route("List", "Warehouse"));
 	page.add_inner_button(__("Stock Entries"), () => frappe.set_route("List", "Stock Entry"));
 	page.add_inner_button(__("Stock Alerts"), () => frappe.set_route("List", "Stock Alert"));
+	page.add_inner_button(__("Stock Alert Report"), () =>
+		frappe.set_route("query-report", "StockPilot Stock Alerts")
+	);
 	page.add_inner_button(__("Stock Balance"), () =>
 		frappe.set_route("query-report", "Stock Balance")
 	);

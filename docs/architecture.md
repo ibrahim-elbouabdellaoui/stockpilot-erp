@@ -28,9 +28,11 @@ of truth for product, warehouse, purchasing, and stock-ledger data.
 - `stock_management.stock_movements`: guarded Material Receipt and Material
   Issue creation backed by submitted ERPNext Stock Entries.
 - `stock_management.notifications`: daily low-stock email digest.
+- `StockPilot Stock Alerts` Script Report: current quantities and threshold
+  status for active alert rules in the selected permitted Company.
 - `stockpilot-inventory` Desk Page: product and category management, receipt
   and issue forms, and recent movement history.
-- `stockpilot-dashboard` Desk Page: summary cards, low-stock list, and
+- `stockpilot-dashboard` Desk Page: summary cards, active alert rules, and
   shortcuts to inventory records and reports.
 
 The app reads submitted stock balances from ERPNext's `Bin` records. Its

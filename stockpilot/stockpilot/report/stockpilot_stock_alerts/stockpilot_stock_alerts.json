@@ -1,0 +1,30 @@
+{
+  "doctype": "Report",
+  "name": "StockPilot Stock Alerts",
+  "report_name": "StockPilot Stock Alerts",
+  "ref_doctype": "Stock Alert",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "module": "Stockpilot",
+  "roles": [
+    {
+      "role": "Stock User"
+    },
+    {
+      "role": "Stock Manager"
+    },
+    {
+      "role": "System Manager"
+    }
+  ],
+  "filters": [
+    {
+      "fieldname": "company",
+      "label": "Company",
+      "fieldtype": "Link",
+      "options": "Company",
+      "default": "eval:frappe.defaults.get_user_default('Company')",
+      "reqd": 1
+    }
+  ]
+}

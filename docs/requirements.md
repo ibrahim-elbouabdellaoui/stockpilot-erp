@@ -18,6 +18,8 @@
    threshold.
 8. Send a daily email digest to users with the Stock Manager or System Manager
    role when low-stock rules are triggered.
+9. Provide an exportable report of active Item/Warehouse alert rules, current
+   quantities, thresholds, and low-stock status for an accessible Company.
 
 ## Access and prerequisites
 
@@ -51,5 +53,7 @@
 - A submitted ERPNext stock receipt or issue changes the quantity used by the
   dashboard and low-stock evaluation.
 - The dashboard displays stock value only for the user's default Company.
+- The Stock Alert report lists active rules for the selected accessible Company
+  and indicates whether each threshold is currently reached.
 - The scheduled digest includes only enabled rules whose available quantity is
   at or below the threshold.

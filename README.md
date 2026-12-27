@@ -15,6 +15,8 @@ ledger.
 - Maintain optional selling prices using ERPNext Item Price and Price List.
 - Configure per-item, per-warehouse low-stock thresholds.
 - View stock value and low-stock rules on a StockPilot desk page.
+- Run the StockPilot Stock Alerts report to review and export active alert rules
+  with current quantities and threshold status.
 - Send a daily email digest to Stock Managers and System Managers when stock is
   at or below a configured threshold.
 
