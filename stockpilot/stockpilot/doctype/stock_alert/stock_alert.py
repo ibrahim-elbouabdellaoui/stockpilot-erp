@@ -1,3 +1,5 @@
+import math
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -6,8 +8,9 @@ from frappe.utils import flt
 
 class StockAlert(Document):
     def validate(self):
-        if flt(self.threshold) < 0:
-            frappe.throw(_("Low Stock Threshold cannot be negative."))
+        threshold = flt(self.threshold)
+        if not math.isfinite(threshold) or threshold < 0:
+            frappe.throw(_("Low Stock Threshold must be a finite, non-negative number."))
 
         if not self.item or not self.warehouse:
             frappe.throw(_("Select both an Item and a Warehouse."))

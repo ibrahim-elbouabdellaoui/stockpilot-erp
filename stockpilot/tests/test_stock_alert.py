@@ -17,6 +17,19 @@ class TestStockAlert(FrappeTestCase):
         with self.assertRaises(ValidationError):
             alert.validate()
 
+    def test_non_finite_threshold_is_rejected(self):
+        for threshold in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(threshold=threshold):
+                alert = frappe.get_doc(
+                    {
+                        "doctype": "Stock Alert",
+                        "threshold": threshold,
+                    }
+                )
+
+                with self.assertRaisesRegex(ValidationError, "Low Stock Threshold"):
+                    alert.validate()
+
 
 class TestStockMovementValidation(FrappeTestCase):
     def test_material_receipt_requires_rate(self):
